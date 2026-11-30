@@ -234,7 +234,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Helpers
             statementBuilder.AppendLine($"UPDATE {tableName} SET {valueColumnName} = CASE {idColumnName}");
 
             foreach (var row in values)
-                statementBuilder.AppendLine($"WHEN {row.id} THEN {row.val}");
+                statementBuilder.AppendLine(FormattableString.Invariant($"WHEN {row.id} THEN {row.val}"));
 
             statementBuilder.AppendLine($"END WHERE {idColumnName} IN (");
             statementBuilder.AppendLine(string.Join(',', values.Select(u => u.id)));
