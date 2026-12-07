@@ -265,7 +265,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Tests
 
             using (var db = Processor.GetDatabaseConnection())
             {
-                string attribsString = string.Join(", ", attribs.ToDatabaseAttributes().Select(a => $"({beatmapId.Value}, {mode}, {modsInt}, {a.attributeId}, {a.value})"));
+                string attribsString = string.Join(", ", attribs.ToDatabaseAttributes().Select(a => FormattableString.Invariant($"({beatmapId.Value}, {mode}, {modsInt}, {a.attributeId}, {a.value})")));
                 db.Execute($"INSERT INTO osu_beatmap_difficulty_attribs (beatmap_id, mode, mods, attrib_id, value) VALUES {attribsString} ON DUPLICATE KEY UPDATE value = VALUES(value)");
             }
         }
