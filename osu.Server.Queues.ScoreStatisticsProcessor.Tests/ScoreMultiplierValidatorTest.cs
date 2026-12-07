@@ -13,6 +13,9 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Tests
 {
     public class ScoreMultiplierValidatorTest : DatabaseTest
     {
+        // set to `null` to get the test suite running again
+        private const string? skip_reason = "Relevant processor is disabled. See comment in `ScoreMultiplierValidator.ApplyToUserStats()` for detailed reasoning.";
+
         private readonly Beatmap beatmap;
 
         public ScoreMultiplierValidatorTest()
@@ -27,7 +30,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Tests
             AddBeatmapAttributes<OsuDifficultyAttributes>(beatmap.beatmap_id, attr => attr.Mods = [new OsuModDoubleTime()]);
         }
 
-        [Fact]
+        [Fact(Skip = skip_reason)]
         public void TestStableScoreWhereTotalScoreWithoutModsIsMissingIsAccepted()
         {
             using var conn = Processor.GetDatabaseConnection();
@@ -45,7 +48,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Tests
             WaitForDatabaseState("SELECT `s_rank_count` FROM `osu_user_stats` WHERE user_id = 2", 1, CancellationToken);
         }
 
-        [Fact]
+        [Fact(Skip = skip_reason)]
         public void TestLazerScoreWithoutModsWhereTotalScoreWithoutModsIsMissingIsAccepted()
         {
             using var conn = Processor.GetDatabaseConnection();
@@ -62,7 +65,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Tests
             WaitForDatabaseState("SELECT `total_score` FROM `osu_user_stats` WHERE user_id = 2", 99_806, CancellationToken);
         }
 
-        [Fact]
+        [Fact(Skip = skip_reason)]
         public void TestLazerScoreWithModsWhereTotalScoreWithoutModsIsMissingIsRejected()
         {
             using var conn = Processor.GetDatabaseConnection();
@@ -77,7 +80,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Tests
             WaitForDatabaseState("SELECT `total_score` FROM `osu_user_stats` WHERE user_id = 2", 0, CancellationToken);
         }
 
-        [Fact]
+        [Fact(Skip = skip_reason)]
         public void TestScoreWhereTotalScoreWithoutModsMismatchesTotalScoreIsAdjustedAutomatically()
         {
             using var conn = Processor.GetDatabaseConnection();
@@ -93,7 +96,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Tests
             WaitForDatabaseState("SELECT `total_score` FROM `osu_user_stats` WHERE user_id = 2", 124_002, CancellationToken);
         }
 
-        [Fact]
+        [Fact(Skip = skip_reason)]
         public void TestScoreWhereTotalScoreWithoutModsIsCorrectIsUntouched()
         {
             using var conn = Processor.GetDatabaseConnection();
@@ -109,7 +112,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Tests
             WaitForDatabaseState("SELECT `total_score` FROM `osu_user_stats` WHERE user_id = 2", 124_002, CancellationToken);
         }
 
-        [Fact]
+        [Fact(Skip = skip_reason)]
         public void TestModsWithSettings()
         {
             using var conn = Processor.GetDatabaseConnection();
@@ -125,7 +128,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Tests
             WaitForDatabaseState("SELECT `total_score` FROM `osu_user_stats` WHERE user_id = 2", 149_104, CancellationToken);
         }
 
-        [Fact]
+        [Fact(Skip = skip_reason)]
         public void TestDifficultyAdjust()
         {
             using var conn = Processor.GetDatabaseConnection();
@@ -148,7 +151,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Tests
             WaitForDatabaseState("SELECT `total_score` FROM `osu_user_stats` WHERE user_id = 2", 68050, CancellationToken);
         }
 
-        [Fact]
+        [Fact(Skip = skip_reason)]
         public void TestVeryShortScore()
         {
             using var conn = Processor.GetDatabaseConnection();
