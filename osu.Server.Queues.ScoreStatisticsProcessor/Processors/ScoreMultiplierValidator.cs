@@ -57,22 +57,6 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Processors
         public void ApplyToUserStats(SoloScore score, UserStats userStats, MySqlConnection conn, MySqlTransaction transaction, List<Action<ProcessorContext>> postTransactionActions,
                                      DogStatsdService dogStatsd)
         {
-            /*
-             * This processor is currently intentionally left as a no-op.
-             * It has been long enough since the last score multiplier rebalance that the count of actual valid corrections has decreased to effectively zero.
-             *
-             * Keeping the correction disabled prevents deployment accidents such as deploying a new game build with a new mod that has a non-1.0x multiplier.
-             * If this processor were active in such a scenario, it would apply an incorrect multiplier as it is not aware of the mod.
-             *
-             * If another score multiplier rebalance occurs, uncomment the call below and unignore the `ScoreMultiplierValidatorTest` test suite.
-             */
-
-            // validateScoreMultiplier(score, conn, transaction, dogStatsd);
-        }
-
-        // ReSharper disable once UnusedMember.Local
-        private static void validateScoreMultiplier(SoloScore score, MySqlConnection conn, MySqlTransaction transaction, DogStatsdService dogStatsd)
-        {
             if (score.ScoreData.Mods.Length == 0)
                 return;
 

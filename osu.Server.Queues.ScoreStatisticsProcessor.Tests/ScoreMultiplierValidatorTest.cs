@@ -14,7 +14,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Tests
     public class ScoreMultiplierValidatorTest : DatabaseTest
     {
         // set to `null` to get the test suite running again
-        private const string? skip_reason = "Relevant processor is disabled. See comment in `ScoreMultiplierValidator.ApplyToUserStats()` for detailed reasoning.";
+        private const string? skip_reason = "Relevant processor is disabled. See comment in `ScoreStatisticsQueueProcessor.createProcessors()` for detailed reasoning.";
 
         private readonly Beatmap beatmap;
 
