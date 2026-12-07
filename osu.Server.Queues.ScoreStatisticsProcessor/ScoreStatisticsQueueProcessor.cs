@@ -113,6 +113,18 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor
                                                .GetAssemblies()
                                                .SelectMany(a => a.GetExportedTypes())
                                                .Where(t => !t.IsInterface && typeof(IProcessor).IsAssignableFrom(t))
+                                               // `ScoreMultiplierValidator` is hard-disabled.
+                                               // It has been long enough since the last score multiplier rebalance
+                                               // that the count of actual valid corrections it performs has decreased to effectively zero.
+                                               //
+                                               // Keeping the correction disabled prevents deployment accidents
+                                               // such as deploying a new game build with a new mod that has a non-1.0x multiplier.
+                                               // If this processor were active in such a scenario,
+                                               // it would apply an incorrect multiplier as it is not aware of the mod.
+                                               //
+                                               // If another score multiplier rebalance occurs, delete or comment the exclusion below
+                                               // and unignore the `ScoreMultiplierValidatorTest` test suite.
+                                               .Where(t => t != typeof(ScoreMultiplierValidator))
                                                .ToList();
 
             List<Type> disabledTypes = new List<Type>();

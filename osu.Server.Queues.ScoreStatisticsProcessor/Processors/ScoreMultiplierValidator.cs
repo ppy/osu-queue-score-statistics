@@ -20,6 +20,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Processors
     /// Processor used to help in deploying changes to score multipliers.
     /// After a score multiplier change is deployed and propagated to this project, this processor will ensure
     /// that all incoming scores adhere to the new multipliers, using <see cref="SoloScoreData.TotalScoreWithoutMods"/>.
+    /// The point is to ensure that all incoming scores are using the new multipliers, even if they are submitted from old clients.
     /// When a score multiplier change is not in progress, this processor is expected to do mostly nothing,
     /// but it is left in place for future use.
     /// </summary>
@@ -53,7 +54,8 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Processors
         {
         }
 
-        public void ApplyToUserStats(SoloScore score, UserStats userStats, MySqlConnection conn, MySqlTransaction transaction, List<Action<ProcessorContext>> postTransactionActions, DogStatsdService dogStatsd)
+        public void ApplyToUserStats(SoloScore score, UserStats userStats, MySqlConnection conn, MySqlTransaction transaction, List<Action<ProcessorContext>> postTransactionActions,
+                                     DogStatsdService dogStatsd)
         {
             if (score.ScoreData.Mods.Length == 0)
                 return;
