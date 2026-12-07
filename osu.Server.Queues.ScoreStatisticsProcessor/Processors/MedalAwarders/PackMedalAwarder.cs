@@ -476,6 +476,10 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Processors.MedalAwarders
                 case 364:
                     return checkPack(4644) || checkPack(4645) || checkPack(4646) || checkPack(4647);
 
+                // Hanatachi ni Kibou o Pack
+                case 369:
+                    return checkPack(4725);
+
                 default:
                     return false;
             }
