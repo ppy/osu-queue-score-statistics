@@ -53,7 +53,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Helpers
 
             int retryCount = 3;
 
-            retry:
+        retry:
 
             try
             {
@@ -203,7 +203,8 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Helpers
                 || responseMsg.Content.ReadFromJsonAsync<TokenResponse>().Result is not TokenResponse tokenResponse
                 || string.IsNullOrEmpty(tokenResponse.access_token))
             {
-                SentrySdk.CaptureMessage($"Failed to retrieve access token for API call: received status code {responseMsg.StatusCode}, content: {responseMsg.Content.ReadAsStringAsync().Result}", SentryLevel.Warning);
+                SentrySdk.CaptureMessage($"Failed to retrieve access token for API call: received status code {responseMsg.StatusCode}, content: {responseMsg.Content.ReadAsStringAsync().Result}",
+                    SentryLevel.Warning);
                 return null;
             }
 

@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using Dapper;
 using JetBrains.Annotations;
 using MySqlConnector;
@@ -138,7 +139,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Processors
             conn.Execute(
                 "INSERT INTO osu_user_month_playcount (`year_month`, user_id, playcount) VALUES (@yearmonth, @user_id, @add) ON DUPLICATE KEY UPDATE playcount = GREATEST(0, playcount + @adjust)", new
                 {
-                    yearmonth = date.Value.ToString("yyMM"),
+                    yearmonth = date.Value.ToString("yyMM", CultureInfo.InvariantCulture),
                     user_id = score.user_id,
                     add = revert ? 0 : 1,
                     adjust = revert ? -1 : 1,
