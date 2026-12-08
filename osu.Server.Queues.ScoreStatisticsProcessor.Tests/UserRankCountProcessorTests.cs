@@ -3,6 +3,9 @@
 
 using System.Collections.Generic;
 using osu.Game.Beatmaps;
+using osu.Game.Online.API;
+using osu.Game.Rulesets.Catch.Mods;
+using osu.Game.Rulesets.Osu.Mods;
 using osu.Game.Scoring;
 using Xunit;
 
@@ -84,6 +87,37 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Tests
 
             SetScoreForBeatmap(TEST_BEATMAP_ID, item => item.Score.rank = ScoreRank.B);
             waitForRankCounts("osu_user_stats", new Dictionary<ScoreRank, int>());
+        }
+
+        [Fact]
+        public void TestScoreWithRelaxDoesNothing()
+        {
+            AddBeatmap();
+            waitForRankCounts("osu_user_stats", new Dictionary<ScoreRank, int>());
+
+            SetScoreForBeatmap(TEST_BEATMAP_ID, item =>
+            {
+                item.Score.rank = ScoreRank.A;
+                item.Score.ScoreData.Mods = [new APIMod(new OsuModRelax())];
+            });
+
+            waitForRankCounts("osu_user_stats", new Dictionary<ScoreRank, int>());
+        }
+
+        [Fact]
+        public void TestScoreWithRottenFruitsDoesNothing()
+        {
+            AddBeatmap();
+            waitForRankCounts("osu_user_stats_fruits", new Dictionary<ScoreRank, int>());
+
+            SetScoreForBeatmap(TEST_BEATMAP_ID, item =>
+            {
+                item.Score.rank = ScoreRank.A;
+                item.Score.ruleset_id = 2;
+                item.Score.ScoreData.Mods = [new APIMod(new CatchModRottenFruits())];
+            });
+
+            waitForRankCounts("osu_user_stats_fruits", new Dictionary<ScoreRank, int>());
         }
 
         [Theory]

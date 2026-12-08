@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.Linq;
 using osu.Game.Beatmaps;
 using osu.Game.Rulesets;
+using osu.Game.Rulesets.Catch.Mods;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Scoring;
 using osu.Game.Scoring;
@@ -37,6 +38,27 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Helpers
             int totalObjects = score.ScoreData.MaximumStatistics.Where(kv => kv.Key.IsScorable()).Sum(kv => kv.Value);
 
             return score.total_score >= 5000 && totalObjectsJudged >= Math.Min(0.1f * totalObjects, 20);
+        }
+
+        /// <summary>
+        /// Whether the supplied <paramref name="score"/> is valid for tracking user statistics with some perceived value applied to them
+        /// (think: maximum combo of score, score letter rank).
+        /// </summary>
+        public static bool IsValidForMilestoneStatsTracking(this SoloScore score)
+        {
+            Ruleset ruleset = LegacyRulesetHelper.GetRulesetFromLegacyId(score.ruleset_id);
+            Mod[] mods = score.ScoreData.Mods.Select(m => m.ToMod(ruleset)).ToArray();
+
+            foreach (var mod in mods)
+            {
+                if (mod.Type == ModType.Automation)
+                    return false;
+
+                if (mod is CatchModRottenFruits)
+                    return false;
+            }
+
+            return true;
         }
 
         /// <summary>

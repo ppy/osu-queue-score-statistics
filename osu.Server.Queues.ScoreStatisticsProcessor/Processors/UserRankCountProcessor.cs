@@ -30,6 +30,9 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Processors
             if (!score.BeatmapValidForRankedCounts())
                 return;
 
+            if (!score.IsValidForMilestoneStatsTracking())
+                return;
+
             if (previousVersion >= 7)
             {
                 // It is assumed that in the case of a revert, either the score is deleted, or a reapplication will immediately follow.
@@ -53,6 +56,9 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Processors
         public void ApplyToUserStats(SoloScore score, UserStats userStats, MySqlConnection conn, MySqlTransaction transaction, List<Action<ProcessorContext>> postTransactionActions, DogStatsdService dogStatsd)
         {
             if (!score.BeatmapValidForRankedCounts())
+                return;
+
+            if (!score.IsValidForMilestoneStatsTracking())
                 return;
 
             var bestScore = DatabaseHelper.GetUserBestScoreFor(score, conn, transaction);
