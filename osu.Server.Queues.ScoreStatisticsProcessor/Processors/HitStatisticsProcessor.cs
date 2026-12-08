@@ -3,9 +3,15 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using JetBrains.Annotations;
 using MySqlConnector;
+using osu.Game.Rulesets;
+using osu.Game.Rulesets.Catch.Mods;
+using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Scoring;
+using osu.Game.Scoring;
+using osu.Server.Queues.ScoreStatisticsProcessor.Helpers;
 using osu.Server.Queues.ScoreStatisticsProcessor.Models;
 using StatsdClient;
 
@@ -39,6 +45,9 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Processors
 
         private static void adjustStatisticsFromScore(SoloScore score, UserStats userStats, bool revert = false)
         {
+            if (scoreHasDisallowedMods(score))
+                return;
+
             int multiplier = revert ? -1 : 1;
 
             foreach ((var result, int count) in score.ScoreData.Statistics)
@@ -70,6 +79,20 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Processors
                         break;
                 }
             }
+        }
+
+        private static bool scoreHasDisallowedMods(SoloScore score)
+        {
+            Ruleset ruleset = LegacyRulesetHelper.GetRulesetFromLegacyId(score.ruleset_id);
+            Mod[] mods = score.ScoreData.Mods.Select(m => m.ToMod(ruleset)).ToArray();
+
+            foreach (var mod in mods)
+            {
+                if (mod is CatchModRottenFruits)
+                    return true;
+            }
+
+            return false;
         }
     }
 }

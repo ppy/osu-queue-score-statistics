@@ -4,8 +4,12 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using JetBrains.Annotations;
 using MySqlConnector;
+using osu.Game.Rulesets;
+using osu.Game.Rulesets.Catch.Mods;
+using osu.Game.Rulesets.Mods;
 using osu.Game.Scoring;
 using osu.Server.Queues.ScoreStatisticsProcessor.Helpers;
 using osu.Server.Queues.ScoreStatisticsProcessor.Models;
@@ -28,6 +32,9 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Processors
                                         DogStatsdService dogStatsd)
         {
             if (!score.BeatmapValidForRankedCounts())
+                return;
+
+            if (scoreHasDisallowedMods(score))
                 return;
 
             if (previousVersion >= 7)
@@ -53,6 +60,9 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Processors
         public void ApplyToUserStats(SoloScore score, UserStats userStats, MySqlConnection conn, MySqlTransaction transaction, List<Action<ProcessorContext>> postTransactionActions, DogStatsdService dogStatsd)
         {
             if (!score.BeatmapValidForRankedCounts())
+                return;
+
+            if (scoreHasDisallowedMods(score))
                 return;
 
             var bestScore = DatabaseHelper.GetUserBestScoreFor(score, conn, transaction);
@@ -115,6 +125,20 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Processors
                     stats.a_rank_count += delta;
                     break;
             }
+        }
+
+        private static bool scoreHasDisallowedMods(SoloScore score)
+        {
+            Ruleset ruleset = LegacyRulesetHelper.GetRulesetFromLegacyId(score.ruleset_id);
+            Mod[] mods = score.ScoreData.Mods.Select(m => m.ToMod(ruleset)).ToArray();
+
+            foreach (var mod in mods)
+            {
+                if (mod is CatchModRottenFruits)
+                    return true;
+            }
+
+            return false;
         }
     }
 }
