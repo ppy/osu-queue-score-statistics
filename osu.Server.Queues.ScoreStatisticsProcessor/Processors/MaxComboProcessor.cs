@@ -30,7 +30,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Processors
 
         public void ApplyToUserStats(SoloScore score, UserStats userStats, MySqlConnection conn, MySqlTransaction transaction, List<Action<ProcessorContext>> postTransactionActions, DogStatsdService dogStatsd)
         {
-            if (!score.IsValidForMaxComboTracking())
+            if (!score.IsValidForMilestoneStatsTracking())
                 return;
 
             if (score.beatmap == null || score.beatmap.approved < BeatmapOnlineStatus.Ranked)

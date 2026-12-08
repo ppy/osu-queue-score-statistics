@@ -26,26 +26,26 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Processors.MedalAwarders
             var score = context.Score;
             var stats = context.UserStats;
 
-            bool validForMaxComboTracking = score.IsValidForMaxComboTracking();
+            bool validForMilestoneTracking = score.IsValidForMilestoneStatsTracking();
 
             switch (medal.achievement_id)
             {
                 // osu!standard
                 // 500 Combo
                 case 1:
-                    return validForMaxComboTracking && score.max_combo >= 500;
+                    return validForMilestoneTracking && score.max_combo >= 500;
 
                 // 750 Combo
                 case 3:
-                    return validForMaxComboTracking && score.max_combo >= 750;
+                    return validForMilestoneTracking && score.max_combo >= 750;
 
                 // 1000 Combo
                 case 4:
-                    return validForMaxComboTracking && score.max_combo >= 1000;
+                    return validForMilestoneTracking && score.max_combo >= 1000;
 
                 // 2000 Combo
                 case 5:
-                    return validForMaxComboTracking && score.max_combo >= 2000;
+                    return validForMilestoneTracking && score.max_combo >= 2000;
 
                 // 5000 Plays
                 case 20:

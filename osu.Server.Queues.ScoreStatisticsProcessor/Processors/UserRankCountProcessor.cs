@@ -62,7 +62,7 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Processors
             if (!score.BeatmapValidForRankedCounts())
                 return;
 
-            if (scoreHasDisallowedMods(score))
+            if (!score.IsValidForMilestoneStatsTracking())
                 return;
 
             var bestScore = DatabaseHelper.GetUserBestScoreFor(score, conn, transaction);

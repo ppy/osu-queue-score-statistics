@@ -41,9 +41,10 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Helpers
         }
 
         /// <summary>
-        /// Whether the supplied <paramref name="score"/> is valid for tracking max combo-related statistics.
+        /// Whether the supplied <paramref name="score"/> is valid for tracking user statistics with some perceived value applied to them
+        /// (think: maximum combo of score, score letter rank).
         /// </summary>
-        public static bool IsValidForMaxComboTracking(this SoloScore score)
+        public static bool IsValidForMilestoneStatsTracking(this SoloScore score)
         {
             Ruleset ruleset = LegacyRulesetHelper.GetRulesetFromLegacyId(score.ruleset_id);
             Mod[] mods = score.ScoreData.Mods.Select(m => m.ToMod(ruleset)).ToArray();
