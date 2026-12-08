@@ -10,6 +10,7 @@ using Dapper;
 using Dapper.Contrib.Extensions;
 using osu.Game.Beatmaps;
 using osu.Game.Online.API;
+using osu.Game.Rulesets.Catch.Mods;
 using osu.Game.Rulesets.Mania.Mods;
 using osu.Game.Rulesets.Mods;
 using osu.Game.Rulesets.Osu;
@@ -798,6 +799,26 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Tests
                 s.Score.ScoreData.Mods = new[]
                 {
                     new APIMod(new OsuModRelax()),
+                };
+            });
+            AssertNoMedalsAwarded();
+        }
+
+        [Fact]
+        public void TestComboMedalsNotGivenOnRottenFruitsMod()
+        {
+            const int medal_id = 1;
+
+            var beatmap = AddBeatmap(b => b.beatmap_id = getNextBeatmapId());
+
+            AddMedal(medal_id);
+            SetScoreForBeatmap(beatmap.beatmap_id, s =>
+            {
+                s.Score.max_combo = 500;
+                s.Score.ruleset_id = 2;
+                s.Score.ScoreData.Mods = new[]
+                {
+                    new APIMod(new CatchModRottenFruits()),
                 };
             });
             AssertNoMedalsAwarded();

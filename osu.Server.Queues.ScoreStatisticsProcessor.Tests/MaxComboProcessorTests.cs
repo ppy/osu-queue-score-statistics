@@ -1,5 +1,6 @@
 using Dapper;
 using osu.Game.Online.API;
+using osu.Game.Rulesets.Catch.Mods;
 using osu.Game.Rulesets.Osu.Mods;
 using Xunit;
 
@@ -86,6 +87,26 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Tests
             PushToQueueAndWaitForProcess(score);
 
             WaitForDatabaseState("SELECT max_combo FROM osu_user_stats WHERE user_id = 2", 0, CancellationToken);
+        }
+
+        [Fact]
+        public void TestMaxComboDoesntIncreaseIfRottenFruits()
+        {
+            AddBeatmap();
+
+            WaitForDatabaseState("SELECT max_combo FROM osu_user_stats_fruits WHERE user_id = 2", (int?)null, CancellationToken);
+
+            var score = CreateTestScore();
+            score.Score.max_combo++;
+            score.Score.ruleset_id = 2;
+            score.Score.ScoreData.Mods = new[]
+            {
+                new APIMod(new CatchModRottenFruits()),
+            };
+
+            PushToQueueAndWaitForProcess(score);
+
+            WaitForDatabaseState("SELECT max_combo FROM osu_user_stats_fruits WHERE user_id = 2", 0, CancellationToken);
         }
 
         [Fact]

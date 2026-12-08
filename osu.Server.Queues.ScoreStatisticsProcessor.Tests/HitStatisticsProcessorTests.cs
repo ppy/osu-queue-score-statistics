@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using osu.Game.Online.API;
+using osu.Game.Rulesets.Catch.Mods;
 using osu.Game.Rulesets.Scoring;
 using Xunit;
 
@@ -96,6 +98,26 @@ namespace osu.Server.Queues.ScoreStatisticsProcessor.Tests
 
             PushToQueueAndWaitForProcess(testScore);
             WaitForDatabaseState("SELECT count300, count100, count50, countmiss FROM osu_user_stats_fruits WHERE user_id = 2", (100, 20, 40, 1), CancellationToken);
+        }
+
+        [Fact]
+        public void TestHitStatisticsDoNotIncreaseWhenFruitsRotten()
+        {
+            WaitForDatabaseState("SELECT count300 FROM osu_user_stats_fruits WHERE user_id = 2", (int?)null, CancellationToken);
+
+            var testScore = CreateTestScore(rulesetId: 2);
+            testScore.Score.ScoreData.Statistics = new Dictionary<HitResult, int>
+            {
+                [HitResult.Great] = 100,
+                [HitResult.LargeTickHit] = 20,
+                [HitResult.SmallTickHit] = 40,
+                [HitResult.LargeTickMiss] = 1,
+                [HitResult.SmallTickMiss] = 2,
+            };
+            testScore.Score.ScoreData.Mods = [new APIMod(new CatchModRottenFruits())];
+
+            PushToQueueAndWaitForProcess(testScore);
+            WaitForDatabaseState("SELECT count300, count100, count50, countmiss FROM osu_user_stats_fruits WHERE user_id = 2", (0, 0, 0, 0), CancellationToken);
         }
     }
 }
